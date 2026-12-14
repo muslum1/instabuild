@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "instabuild",
+  "version": "${version}",
+  "name": "InstaBuild",
+  "description": "Indirdigin yapi dosyalarini (.litematic, .schem, .nbt) gerekli bloklar envanterindeyse tek tikla dunyaya yerlestirir.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.instabuild.InstaBuildClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
