@@ -1,4 +1,5 @@
 {
+  "key.category.instabuild.main": "InstaBuild",
   "key.instabuild.open": "Open InstaBuild menu",
   "key.instabuild.place": "Place selected structure"
 }

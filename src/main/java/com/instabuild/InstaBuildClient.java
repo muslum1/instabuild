@@ -3,12 +3,13 @@ package com.instabuild;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.BlockHitResult;
@@ -22,24 +23,30 @@ import java.util.function.Consumer;
 public class InstaBuildClient implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("instabuild");
 
+	/** How far (in blocks) the player can aim when placing a structure. */
+	private static final double REACH = 64.0;
+
 	private static KeyMapping openKey;
 	private static KeyMapping placeKey;
 
 	@Override
 	public void onInitializeClient() {
-		openKey = KeyBindingHelper.registerKeyBinding(
-				new KeyMapping("key.instabuild.open", InputConstants.KEY_B, KeyMapping.Category.MISC));
-		placeKey = KeyBindingHelper.registerKeyBinding(
-				new KeyMapping("key.instabuild.place", InputConstants.KEY_G, KeyMapping.Category.MISC));
+		KeyMapping.Category category = KeyMapping.Category.register(
+				Identifier.fromNamespaceAndPath("instabuild", "main"));
+
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.instabuild.open", InputConstants.Type.KEYSYM, InputConstants.KEY_B, category));
+		placeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.instabuild.place", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {
-				if (mc.player != null && mc.screen == null) {
-					mc.setScreen(new SettingsScreen());
+				if (mc.player != null) {
+					mc.gui.setScreen(new SettingsScreen());
 				}
 			}
 			while (placeKey.consumeClick()) {
-				if (mc.player != null && mc.screen == null) {
+				if (mc.player != null) {
 					placeSelected();
 				}
 			}
@@ -53,13 +60,13 @@ public class InstaBuildClient implements ClientModInitializer {
 
 		BuildConfig cfg = BuildConfig.get().copy();
 		if (cfg.selectedFile.isEmpty()) {
-			actionBar(mc, "Önce B tuşuyla menüyü aç ve bir yapı seç.", ChatFormatting.YELLOW);
+			say(mc, "Önce B tuşuyla menüyü aç ve bir yapı seç.", ChatFormatting.YELLOW);
 			return;
 		}
 
-		HitResult hit = mc.hitResult;
+		HitResult hit = mc.player.pick(REACH, 1.0F, false);
 		if (!(hit instanceof BlockHitResult bhr) || bhr.getType() != HitResult.Type.BLOCK) {
-			actionBar(mc, "Yerleştirmek için bir bloğa bak.", ChatFormatting.YELLOW);
+			say(mc, "Yerleştirmek için bir bloğa bak.", ChatFormatting.YELLOW);
 			return;
 		}
 		BlockPos target = bhr.getBlockPos().relative(bhr.getDirection());
@@ -74,7 +81,7 @@ public class InstaBuildClient implements ClientModInitializer {
 
 		MinecraftServer server = mc.getSingleplayerServer();
 		if (server == null) {
-			actionBar(mc, "Bu mod şu an sadece tek oyunculu dünyada çalışır.", ChatFormatting.RED);
+			say(mc, "Bu mod şu an sadece tek oyunculu dünyada çalışır.", ChatFormatting.RED);
 			return;
 		}
 
@@ -85,9 +92,9 @@ public class InstaBuildClient implements ClientModInitializer {
 		});
 	}
 
-	private static void actionBar(Minecraft mc, String text, ChatFormatting color) {
+	private static void say(Minecraft mc, String text, ChatFormatting color) {
 		if (mc.player != null) {
-			mc.player.displayClientMessage(Component.literal(text).withStyle(color), true);
+			mc.player.sendSystemMessage(Component.literal(text).withStyle(color));
 		}
 	}
 }
