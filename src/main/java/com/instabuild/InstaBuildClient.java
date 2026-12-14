@@ -35,9 +35,9 @@ public class InstaBuildClient implements ClientModInitializer {
 				Identifier.fromNamespaceAndPath("instabuild", "main"));
 
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.instabuild.open", InputConstants.Type.KEYSYM, InputConstants.KEY_B, category));
+				"key.instabuild.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, category));
 		placeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.instabuild.place", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category));
+				"key.instabuild.place", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (openKey.consumeClick()) {

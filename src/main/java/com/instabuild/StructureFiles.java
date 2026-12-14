@@ -75,4 +75,21 @@ public final class StructureFiles {
 		}
 		return count;
 	}
+
+	/** Opens the structures folder in the system file manager. */
+	public static void openFolder() {
+		String dir = dir().toString();
+		String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+		try {
+			if (os.contains("win")) {
+				new ProcessBuilder("explorer.exe", dir).start();
+			} else if (os.contains("mac")) {
+				new ProcessBuilder("open", dir).start();
+			} else {
+				new ProcessBuilder("xdg-open", dir).start();
+			}
+		} catch (IOException e) {
+			InstaBuildClient.LOGGER.warn("Klasör açılamadı: {}", dir, e);
+		}
+	}
 }

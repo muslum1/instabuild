@@ -1,7 +1,6 @@
 package com.instabuild;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -118,7 +117,7 @@ public class SettingsScreen extends Screen {
 
 		y += 21;
 		addRenderableWidget(Button.builder(Component.literal("Klasörü aç"),
-				b -> Util.getPlatform().openPath(StructureFiles.dir())).bounds(left, y, col, 20).build());
+				b -> StructureFiles.openFolder()).bounds(left, y, col, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Bitti"), b -> onClose())
 				.bounds(right, y, col, 20).build());
 	}
